@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="IT 233 Object-Oriented Programming final project: Inventory Management System for a small store or warehouse.">
+  <title>Inventory Management System | IT 233</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231f6feb'/%3E%3Cpath d='M25 35l25-12 25 12v30L50 77 25 65z' fill='none' stroke='white' stroke-width='6'/%3E%3Cpath d='M25 35l25 12 25-12M50 47v30' fill='none' stroke='white' stroke-width='6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">IMS</span>
+      <div class="brand-text">
+        <h1>Inventory Management System</h1>
+        <p>IT 233 · Object-Oriented Programming · Eastern Visayas State University</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="db-status" class="db-status" title="API and database status">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="db-status-text">Connecting…</span>
+      </span>
+      <button id="theme-toggle" class="button ghost small" type="button" aria-label="Switch color theme">
+        Dark mode
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Main sections">
+    <button class="tab is-active" type="button" data-tab="dashboard">Dashboard</button>
+    <button class="tab" type="button" data-tab="products">Products</button>
+    <button class="tab" type="button" data-tab="suppliers">Suppliers</button>
+    <button class="tab" type="button" data-tab="movements">Stock Movements</button>
+    <button class="tab" type="button" data-tab="reports">Reports</button>
+  </nav>
+
+  <main id="main" class="app-main">
+    <noscript>
+      <p class="notice">This application needs JavaScript enabled to manage the inventory.</p>
+    </noscript>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section id="panel-dashboard" class="panel is-active" data-panel="dashboard">
+      <div class="section-heading">
+        <div>
+          <h2>Dashboard</h2>
+          <p>A quick view of stock health, value, and the latest movements.</p>
+        </div>
+        <button class="button primary" type="button" data-go-tab="products">Manage products</button>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">Total products</span>
+          <strong id="stat-products">0</strong>
+          <span class="stat-meta" id="stat-products-meta">0 units on hand</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Total stock value</span>
+          <strong id="stat-total-value">₱0.00</strong>
+          <span class="stat-meta">Polymorphic valuation</span>
+        </article>
+        <article class="stat-card stat-warning">
+          <span class="stat-label">Low-stock items</span>
+          <strong id="stat-low-stock">0</strong>
+          <span class="stat-meta">At or below reorder level</span>
+        </article>
+        <article class="stat-card stat-danger">
+          <span class="stat-label">Expiring / expired</span>
+          <strong id="stat-expiring">0</strong>
+          <span class="stat-meta">Perishables needing attention</span>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head">
+            <h3>Low-stock alerts</h3>
+            <span id="low-stock-count" class="count-pill">0</span>
+          </div>
+          <ul id="low-stock-list" class="alert-list"></ul>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h3>Recent transactions</h3>
+            <button class="text-button" type="button" data-go-tab="movements">View all</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Product</th>
+                  <th>Type</th>
+                  <th class="num">Qty</th>
+                </tr>
+              </thead>
+              <tbody id="recent-transactions-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCTS ============ -->
+    <section id="panel-products" class="panel" data-panel="products">
+      <div class="section-heading">
+        <div>
+          <h2>Products</h2>
+          <p>Search, filter, add, edit, and delete products stored in SQLite.</p>
+        </div>
+        <button id="add-product-button" class="button primary" type="button">Add product</button>
+      </div>
+
+      <div class="toolbar" role="search">
+        <label class="filter-field filter-search">
+          <span>Search</span>
+          <input id="product-search" type="search" placeholder="Name, SKU, or supplier…" autocomplete="off">
+        </label>
+        <label class="filter-field">
+          <span>Type</span>
+          <select id="filter-type">
+            <option value="">All types</option>
+            <option value="perishable">Perishable</option>
+            <option value="electronic">Electronic</option>
+            <option value="general">General</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Supplier</span>
+          <select id="filter-supplier">
+            <option value="">All suppliers</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Stock status</span>
+          <select id="filter-status">
+            <option value="">All stock</option>
+            <option value="In Stock">In Stock</option>
+            <option value="Low Stock">Low Stock</option>
+            <option value="Out of Stock">Out of Stock</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Expiry</span>
+          <select id="filter-expiry">
+            <option value="">All expiry states</option>
+            <option value="Fresh">Fresh</option>
+            <option value="Expiring Soon">Expiring Soon</option>
+            <option value="Expired">Expired</option>
+          </select>
+        </label>
+        <button id="clear-filters" class="button ghost" type="button">Clear filters</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-card-head">
+          <span id="product-result-count">Loading products…</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Supplier</th>
+                <th class="num">Price</th>
+                <th class="num">Qty</th>
+                <th>Status</th>
+                <th>Type details</th>
+                <th class="num">Stock value</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="products-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SUPPLIERS ============ -->
+    <section id="panel-suppliers" class="panel" data-panel="suppliers">
+      <div class="section-heading">
+        <div>
+          <h2>Suppliers</h2>
+          <p>Companies that deliver stock. A supplier with products cannot be deleted.</p>
+        </div>
+        <button id="add-supplier-button" class="button primary" type="button">Add supplier</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-card-head">
+          <span id="supplier-result-count">Loading suppliers…</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Supplier</th>
+                <th>Contact person</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th class="num">Products</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="suppliers-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STOCK MOVEMENTS ============ -->
+    <section id="panel-movements" class="panel" data-panel="movements">
+      <div class="section-heading">
+        <div>
+          <h2>Stock Movements</h2>
+          <p>Record stock in / stock out and review the full movement history.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head">
+            <h3>Record a movement</h3>
+          </div>
+          <form id="movement-form" novalidate>
+            <label class="field">
+              <span>Product</span>
+              <select id="movement-product" required>
+                <option value="">Select a product…</option>
+              </select>
+            </label>
+
+            <fieldset class="type-toggle">
+              <legend>Movement type</legend>
+              <label class="radio-pill">
+                <input type="radio" name="movement-type" value="IN" checked>
+                <span>Stock In</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="movement-type" value="OUT">
+                <span>Stock Out</span>
+              </label>
+            </fieldset>
+
+            <div class="form-grid">
+              <label class="field">
+                <span>Quantity</span>
+                <input id="movement-quantity" type="number" min="1" step="1" required>
+              </label>
+              <label class="field">
+                <span>Remarks</span>
+                <input id="movement-remarks" type="text" maxlength="200" placeholder="Optional note">
+              </label>
+            </div>
+
+            <p id="movement-summary" class="form-hint">Select a product to see its current stock.</p>
+            <p id="movement-error" class="form-error" role="alert" hidden></p>
+
+            <div class="form-actions">
+              <button id="movement-submit" class="button primary" type="submit">Record movement</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h3>Filter history</h3>
+          </div>
+          <form id="movement-filter-form">
+            <div class="form-grid">
+              <label class="field">
+                <span>Product</span>
+                <select id="filter-movement-product">
+                  <option value="">All products</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Type</span>
+                <select id="filter-movement-type">
+                  <option value="">All types</option>
+                  <option value="IN">IN</option>
+                  <option value="OUT">OUT</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>From date</span>
+                <input id="filter-movement-from" type="date">
+              </label>
+              <label class="field">
+                <span>To date</span>
+                <input id="filter-movement-to" type="date">
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="button primary" type="submit">Apply filters</button>
+              <button id="clear-movement-filters" class="button ghost" type="button">Clear</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <section class="table-card">
+        <div class="table-card-head">
+          <span id="movement-result-count">Loading movements…</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Product</th>
+                <th>Type</th>
+                <th class="num">Quantity</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="movements-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ REPORTS ============ -->
+    <section id="panel-reports" class="panel" data-panel="reports">
+      <div class="section-heading">
+        <div>
+          <h2>Reports</h2>
+          <p>Inventory valuation by product type, plus low-stock and expiry lists.</p>
+        </div>
+        <button class="button ghost" type="button" onclick="window.print()">Print report</button>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">Total valuation</span>
+          <strong id="report-total-value">₱0.00</strong>
+          <span class="stat-meta">After expiry markdowns</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Perishable</span>
+          <strong id="report-perishable-value">₱0.00</strong>
+          <span class="stat-meta">Markdown / zero when expired</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Electronic</span>
+          <strong id="report-electronic-value">₱0.00</strong>
+          <span class="stat-meta">Standard stock value</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">General</span>
+          <strong id="report-general-value">₱0.00</strong>
+          <span class="stat-meta">Standard stock value</span>
+        </article>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>Inventory valuation</h3>
+          <span class="count-pill" id="valuation-count">0</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Type</th>
+                <th class="num">Qty</th>
+                <th class="num">Unit price</th>
+                <th class="num">Stock value</th>
+                <th>Rule applied</th>
+              </tr>
+            </thead>
+            <tbody id="valuation-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head">
+            <h3>Low-stock report</h3>
+            <span class="count-pill" id="report-low-stock-count">0</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Reorder</th>
+                  <th>Supplier</th>
+                </tr>
+              </thead>
+              <tbody id="report-low-stock-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h3>Expiring / expired</h3>
+            <span class="count-pill" id="report-expiring-count">0</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Expiry</th>
+                  <th>Status</th>
+                  <th class="num">Qty</th>
+                </tr>
+              </thead>
+              <tbody id="report-expiring-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Developed by <strong>Joshua B. Palamos</strong> · IT 233 Final Project</span>
+    <span>Node.js · Express · SQLite · Vanilla JavaScript ES Modules</span>
+  </footer>
+
+  <!-- ============ PRODUCT DIALOG ============ -->
+  <dialog id="product-dialog" class="dialog">
+    <form id="product-form" novalidate>
+      <header class="dialog-head">
+        <h2 id="product-dialog-title">Add product</h2>
+        <button class="icon-button" type="button" aria-label="Close dialog">×</button>
+      </header>
+
+      <div class="dialog-body">
+        <p id="product-form-error" class="form-error" role="alert" hidden></p>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>SKU <span class="required">*</span></span>
+            <span class="input-with-button">
+              <input id="product-sku" type="text" maxlength="30" placeholder="GEN-2026-001" autocomplete="off">
+              <button id="generate-sku" class="button small ghost" type="button">Generate</button>
+            </span>
+          </label>
+
+          <label class="field">
+            <span>Product name <span class="required">*</span></span>
+            <input id="product-name" type="text" maxlength="80" placeholder="e.g. Wireless Mouse">
+          </label>
+
+          <label class="field">
+            <span>Type <span class="required">*</span></span>
+            <select id="product-type">
+              <option value="general">General</option>
+              <option value="perishable">Perishable</option>
+              <option value="electronic">Electronic</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Category</span>
+            <input id="product-category" type="text" maxlength="50" placeholder="e.g. Office Supplies">
+          </label>
+
+          <label class="field">
+            <span>Unit price (₱) <span class="required">*</span></span>
+            <input id="product-price" type="number" min="0" step="0.01" placeholder="0.00">
+          </label>
+
+          <label class="field" id="quantity-field">
+            <span>Quantity</span>
+            <input id="product-quantity" type="number" min="0" step="1" value="0">
+            <small id="quantity-hint" class="field-hint">Initial stock is recorded as a stock-in transaction.</small>
+          </label>
+
+          <label class="field">
+            <span>Reorder level</span>
+            <input id="product-reorder" type="number" min="0" step="1" value="5">
+          </label>
+
+          <label class="field">
+            <span>Supplier <span class="required">*</span></span>
+            <select id="product-supplier">
+              <option value="">Select a supplier…</option>
+            </select>
+          </label>
+
+          <label class="field" id="expiry-field" hidden>
+            <span>Expiry date <span class="required">*</span></span>
+            <input id="product-expiry" type="date">
+          </label>
+
+          <label class="field" id="warranty-field" hidden>
+            <span>Warranty (months)</span>
+            <input id="product-warranty" type="number" min="0" max="120" step="1" value="0">
+          </label>
+        </div>
+
+        <p id="draft-note" class="draft-note" hidden>
+          Unsaved draft restored from this browser.
+          <button id="discard-draft" class="text-button" type="button">Clear draft</button>
+        </p>
+      </div>
+
+      <footer class="dialog-actions">
+        <button id="product-cancel" class="button ghost" type="button">Cancel</button>
+        <button id="product-save" class="button primary" type="submit">Save product</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ============ SUPPLIER DIALOG ============ -->
+  <dialog id="supplier-dialog" class="dialog">
+    <form id="supplier-form" novalidate>
+      <header class="dialog-head">
+        <h2 id="supplier-dialog-title">Add supplier</h2>
+        <button class="icon-button" type="button" aria-label="Close dialog">×</button>
+      </header>
+
+      <div class="dialog-body">
+        <p id="supplier-form-error" class="form-error" role="alert" hidden></p>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Supplier name <span class="required">*</span></span>
+            <input id="supplier-name" type="text" maxlength="80" placeholder="e.g. Leyte Electronics Hub">
+          </label>
+          <label class="field">
+            <span>Contact person</span>
+            <input id="supplier-contact" type="text" maxlength="80">
+          </label>
+          <label class="field">
+            <span>Phone</span>
+            <input id="supplier-phone" type="tel" maxlength="20" placeholder="0917-555-0101">
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input id="supplier-email" type="email" maxlength="100" placeholder="sales@example.com">
+          </label>
+          <label class="field field-wide">
+            <span>Address</span>
+            <input id="supplier-address" type="text" maxlength="150">
+          </label>
+        </div>
+      </div>
+
+      <footer class="dialog-actions">
+        <button id="supplier-cancel" class="button ghost" type="button">Cancel</button>
+        <button id="supplier-save" class="button primary" type="submit">Save supplier</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ============ CONFIRM DIALOG ============ -->
+  <dialog id="confirm-dialog" class="dialog dialog-small">
+    <header class="dialog-head">
+      <h2 id="confirm-title">Please confirm</h2>
+    </header>
+    <div class="dialog-body">
+      <p id="confirm-message"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="confirm-cancel" class="button ghost" type="button">Cancel</button>
+      <button id="confirm-accept" class="button danger" type="button">Delete</button>
+    </footer>
+  </dialog>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

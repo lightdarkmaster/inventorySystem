@@ -1,0 +1,38 @@
+{
+  "name": "inventory-management-system",
+  "version": "1.0.0",
+  "description": "IT 233 Object-Oriented Programming final project: Inventory Management System",
+  "type": "module",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "db:setup": "node database/setup.js",
+    "demo:oop": "node scripts/oop-demo.js",
+    "test": "node scripts/model-test.js",
+    "test:models": "node scripts/model-test.js",
+    "test:api": "node scripts/smoke-test.js",
+    "docs:source": "node scripts/generate-source-listings.js",
+    "docs:pdf": "node scripts/generate-source-listings.js && node scripts/build-pdf.js"
+  },
+  "keywords": [
+    "inventory",
+    "oop",
+    "express",
+    "sqlite"
+  ],
+  "author": "Joshua B. Palamos",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.4.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "marked": "^18.4.0",
+    "mermaid": "^12.4.0"
+  }
+}
