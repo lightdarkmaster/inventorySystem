@@ -1,11 +1,11 @@
-// Builds the complete project documentation as a single PDF.
+// Builds the project documentation as a PDF.
 //
-// Run with: npm run docs:pdf
+// Run with: npm run docs:pdf     (complete documentation package)
+//           npm run docs:guide   (standalone "How to Run the System" guide)
 //
-// The script converts the Markdown documents to HTML, renders Mermaid diagrams
-// in headless Chrome, prints the result to PDF, and keeps the source listings as
-// the final appendix. It uses the Chrome already installed on the machine, so no
-// browser download is required.
+// The script converts Markdown documents to HTML, renders Mermaid diagrams in
+// headless Chrome, and prints the result to PDF. It uses the Chrome already
+// installed on the machine, so no browser download is required.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,10 +17,12 @@ import { marked } from 'marked';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = path.join(ROOT, 'docs');
-const OUTPUT = path.join(DOCS, 'Inventory-Management-System-Full-Documentation.pdf');
 const MERMAID_BUNDLE = path.join(ROOT, 'node_modules', 'mermaid', 'dist', 'mermaid.min.js');
 
-const DOCUMENTS = [
+// --guide builds only the setup guide; the default builds the full package.
+const GUIDE_MODE = process.argv.includes('--guide');
+
+const FULL_DOCUMENTS = [
   {
     key: 'report',
     part: 'Part I',
@@ -78,6 +80,24 @@ const DOCUMENTS = [
     file: 'SOURCE-LISTINGS.md',
   },
 ];
+
+const GUIDE_DOCUMENTS = [
+  {
+    key: 'guide',
+    part: 'Setup Guide',
+    partTitle: 'Step by Step',
+    title: 'How to Run the System',
+    file: 'RUNNING-THE-SYSTEM.md',
+  },
+];
+
+const DOCUMENTS = GUIDE_MODE ? GUIDE_DOCUMENTS : FULL_DOCUMENTS;
+const OUTPUT = path.join(
+  DOCS,
+  GUIDE_MODE
+    ? 'Inventory-Management-System-How-to-Run.pdf'
+    : 'Inventory-Management-System-Full-Documentation.pdf'
+);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -472,7 +492,7 @@ const CSS = String.raw`
   .part-source table { font-size: 7.3pt; }
 `;
 
-const COVER = `
+const FULL_COVER = `
   <section class="cover">
     <div class="cover-card">
       <div class="cover-top">
@@ -503,6 +523,41 @@ const COVER = `
     </div>
   </section>
 `;
+
+const GUIDE_COVER = `
+  <section class="cover">
+    <div class="cover-card">
+      <div class="cover-top">
+        <div class="cover-mark">IMS</div>
+        <div class="cover-badge">Setup Guide · IT 233</div>
+      </div>
+      <div class="cover-main">
+        <div class="cover-eyebrow">Operating Manual</div>
+        <div class="cover-title">How to Run<br>the System</div>
+        <p class="cover-subtitle">Step-by-Step Setup and Operating Guide</p>
+        <p class="cover-desc">
+          A start-to-finish guide for the Inventory Management System: install
+          the tools, create the database, start the server, open the app, take a
+          first tour, record stock movements, reset the sample data, and fix the
+          most common problems. Every step includes the exact command and the
+          result to expect.
+        </p>
+      </div>
+      <div class="cover-meta">
+        <div><span>Developer</span><strong>Joshua B. Palamos</strong></div>
+        <div><span>Course</span><strong>IT 233 — Object-Oriented Programming</strong></div>
+        <div><span>School</span><strong>Eastern Visayas State University</strong></div>
+        <div><span>Date</span><strong>December 2026</strong></div>
+      </div>
+    </div>
+    <div class="cover-footnote">
+      Covers prerequisites, installation, database setup, first run, daily use,
+      reset, optional verification, troubleshooting, and a first-run checklist.
+    </div>
+  </section>
+`;
+
+const COVER = GUIDE_MODE ? GUIDE_COVER : FULL_COVER;
 
 function escapeHtml(value) {
   return value
@@ -638,9 +693,17 @@ function buildHtml(documents) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="[Name, Section]">
-  <meta name="description" content="IT 233 Object-Oriented Programming final project: full documentation for the Inventory Management System.">
+  <meta name="description" content="${
+    GUIDE_MODE
+      ? 'IT 233 Object-Oriented Programming final project: step-by-step guide to running the Inventory Management System.'
+      : 'IT 233 Object-Oriented Programming final project: full documentation for the Inventory Management System.'
+  }">
   <base href="/">
-  <title>Inventory Management System — Full Project Documentation</title>
+  <title>${
+    GUIDE_MODE
+      ? 'How to Run the Inventory Management System — Step-by-Step Guide'
+      : 'Inventory Management System — Full Project Documentation'
+  }</title>
   <style>${CSS}</style>
 </head>
 <body>
@@ -961,7 +1024,9 @@ async function printPdf(port, previewPort) {
       <div style="width:100%; padding:0 15mm; font-family:'Segoe UI',Arial,sans-serif; font-size:7.5px; color:#6d7f85;">
         <table style="width:100%; border:0; border-collapse:collapse;">
           <tr>
-            <td style="text-align:left;">Inventory Management System · IT 233 Final Project</td>
+            <td style="text-align:left;">Inventory Management System · ${
+              GUIDE_MODE ? 'How to Run the System' : 'IT 233 Final Project'
+            }</td>
             <td style="text-align:right;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></td>
           </tr>
         </table>

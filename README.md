@@ -234,6 +234,7 @@ Full details: [docs/OOP-MATRIX.md](docs/OOP-MATRIX.md).
 
 | Deliverable | File |
 | --- | --- |
+| Step-by-step run guide | [docs/RUNNING-THE-SYSTEM.md](docs/RUNNING-THE-SYSTEM.md) · [PDF](docs/Inventory-Management-System-How-to-Run.pdf) |
 | Main project report (PDF-ready) | [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) |
 | OOP compliance matrix | [docs/OOP-MATRIX.md](docs/OOP-MATRIX.md) |
 | 5–7 minute demonstration script | [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md) |
@@ -242,6 +243,12 @@ Full details: [docs/OOP-MATRIX.md](docs/OOP-MATRIX.md).
 | Requirement checklist | [docs/COMPLIANCE-CHECKLIST.md](docs/COMPLIANCE-CHECKLIST.md) |
 | Full source listings | [docs/SOURCE-LISTINGS.md](docs/SOURCE-LISTINGS.md) |
 | Screenshot checklist and captions | [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) |
+
+To rebuild the standalone step-by-step run guide PDF:
+
+```bash
+npm run docs:guide
+```
 
 To regenerate the source listings after editing code:
 

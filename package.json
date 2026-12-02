@@ -13,7 +13,8 @@
     "test:models": "node scripts/model-test.js",
     "test:api": "node scripts/smoke-test.js",
     "docs:source": "node scripts/generate-source-listings.js",
-    "docs:pdf": "node scripts/generate-source-listings.js && node scripts/build-pdf.js"
+    "docs:pdf": "node scripts/generate-source-listings.js && node scripts/build-pdf.js",
+    "docs:guide": "node scripts/build-pdf.js --guide"
   },
   "keywords": [
     "inventory",

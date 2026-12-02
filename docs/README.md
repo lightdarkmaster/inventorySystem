@@ -4,6 +4,7 @@ This folder contains the complete submission package for the IT 233 final projec
 
 | Document | What it contains |
 | --- | --- |
+| [RUNNING-THE-SYSTEM.md](RUNNING-THE-SYSTEM.md) · [PDF](Inventory-Management-System-How-to-Run.pdf) | Detailed step-by-step guide to install, set up the database, start the server, use every tab, reset the data, and troubleshoot. Rebuild with `npm run docs:guide`. |
 | [DOCUMENTATION.md](DOCUMENTATION.md) | Main PDF-ready report: introduction, architecture, ER/class diagrams, business rules, API, screenshots, testing, conclusion, appendices. |
 | [OOP-MATRIX.md](OOP-MATRIX.md) | Class inventory and a detailed matrix of encapsulation, inheritance, polymorphism, abstraction, composition, static members, and exception handling. |
 | [DEMO-SCRIPT.md](DEMO-SCRIPT.md) | Timed 5–7 minute live demonstration script with expected results and recovery plan. |
